@@ -121,7 +121,7 @@ const FeaturedHotelCard = ({
 
   return (
     <div ref={ref}>
-      <Card className="card-img-scale overflow-hidden" data-bs-theme="light">
+      <Card className="card-img-scale overflow-hidden">
         <div className="card-img-scale-wrapper position-relative">
         {sponsored && adCampaignId && (
           <span className="badge bg-secondary position-absolute top-0 end-0 m-2 z-1">Sponsored</span>
@@ -129,7 +129,7 @@ const FeaturedHotelCard = ({
         {slides.length > 0 ? (
           <FeaturedHotelImageSlideshow key={slidesKey} slides={slides} name={name} />
         ) : (
-          <div className="card-img bg-light d-flex align-items-center justify-content-center featured-hotels__image-fallback">
+          <div className="card-img bg-body-secondary d-flex align-items-center justify-content-center featured-hotels__image-fallback">
             <span className="text-secondary small opacity-50">No image</span>
           </div>
         )}
@@ -145,7 +145,7 @@ const FeaturedHotelCard = ({
         <h5 className="card-title">
           <Link
             href={hotelDetailLink}
-            className="stretched-link text-dark"
+            className="stretched-link featured-hotels__title-link"
             title={name}
             onClick={() => {
               if (sponsored && adCampaignId) trackClick();
@@ -160,7 +160,7 @@ const FeaturedHotelCard = ({
             {price.toLocaleString()} <small className="fw-light">/starting at</small>{' '}
           </h6>
           {hasRating && (
-            <h6 className="mb-0 d-flex">
+            <h6 className="mb-0 d-flex featured-hotels__rating">
               {displayRating}
               <FaStar size={18} className="text-warning ms-1" />
             </h6>

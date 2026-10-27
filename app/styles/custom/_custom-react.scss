@@ -34,8 +34,8 @@
 .featured-hotels {
   .card.card-img-scale {
     position: relative;
-    background: #fff;
-    border: 0;
+    background: var(--bs-body-bg);
+    border: 1px solid var(--bs-border-color);
     border-radius: 1rem;
     overflow: hidden;
     box-shadow:
@@ -53,6 +53,8 @@
 
   .card-body {
     padding: 0.85rem 1rem 1.05rem;
+    background: var(--bs-body-bg);
+    color: var(--bs-body-color);
   }
 
   .card-title {
@@ -60,22 +62,32 @@
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-    // Card bg is always #fff — pin title color so dark mode headings don't go white-on-white
-    color: #0f172a;
+    color: var(--bs-heading-color) !important;
+  }
 
-    a {
-      display: block;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-      color: inherit;
+  &__title-link {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: inherit !important;
 
-      &:hover {
-        color: var(--bs-primary);
-      }
+    &:hover,
+    &:focus {
+      color: var(--bs-primary) !important;
     }
   }
 
+  &__rating {
+    color: var(--bs-heading-color);
+  }
+}
+
+[data-bs-theme="dark"] .featured-hotels .card.card-img-scale {
+  box-shadow: none;
+}
+
+.featured-hotels {
   .card-img-scale-wrapper {
     aspect-ratio: 3 / 4;
     border-radius: 0.75rem;
