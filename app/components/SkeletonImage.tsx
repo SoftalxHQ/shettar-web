@@ -4,6 +4,15 @@ import React, { useState, useEffect } from 'react';
 import Image from 'next/image';
 import Skeleton from './Skeleton';
 
+function isImageKitSrc(src: string): boolean {
+  try {
+    const host = new URL(src).hostname.toLowerCase();
+    return host === 'ik.imagekit.io' || host.endsWith('.imagekit.io');
+  } catch {
+    return false;
+  }
+}
+
 interface SkeletonImageProps {
   src: string;
   alt: string;
@@ -39,6 +48,7 @@ const SkeletonImage: React.FC<SkeletonImageProps> = ({ src, alt, className, cont
         fill
         sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
         className={`${className || ''} ${isLoaded ? 'opacity-100' : 'opacity-0'}`}
+        unoptimized={isImageKitSrc(src)}
         onLoad={() => setIsLoaded(true)}
         onError={() => {
           setHasError(true);

@@ -4,6 +4,7 @@ function isAllowedExportHost(hostname: string): boolean {
   const host = hostname.toLowerCase();
   if (host === 'localhost' || host === '127.0.0.1' || host === '::1') return true;
   if (host.endsWith('.amazonaws.com') || host === 'amazonaws.com') return true;
+  if (host === 'ik.imagekit.io' || host.endsWith('.imagekit.io')) return true;
   if (host === 'shettar.com' || host.endsWith('.shettar.com')) return true;
   return false;
 }

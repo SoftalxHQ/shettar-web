@@ -91,7 +91,7 @@ export function ensureFutureStayDatesFromSearchParams(
  * Make ActiveStorage / media URLs usable from shettar-web (different origin).
  * - Prefixes relative `/rails/active_storage/...` paths with the API host
  * - Rewrites localhost blob hosts to NEXT_PUBLIC_API_URL
- * Signed S3 URLs from MediaUrl pass through unchanged.
+ * Signed S3 and ImageKit (`ik.imagekit.io`) URLs from MediaUrl pass through unchanged.
  */
 export function normalizeApiMediaUrl(url: string | undefined | null): string {
   if (!url) return '';
@@ -104,6 +104,10 @@ export function normalizeApiMediaUrl(url: string | undefined | null): string {
     }
 
     const parsed = new URL(url);
+    const host = parsed.hostname.toLowerCase();
+    if (host === 'ik.imagekit.io' || host.endsWith('.imagekit.io')) {
+      return url;
+    }
     if (parsed.hostname === 'localhost' || parsed.hostname === '127.0.0.1') {
       parsed.protocol = api.protocol;
       parsed.hostname = api.hostname;
