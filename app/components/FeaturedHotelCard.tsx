@@ -43,6 +43,17 @@ function FeaturedHotelImageSlideshow({
   intervalMs?: number;
 }) {
   const [index, setIndex] = useState(0);
+  const nextIndex = slides.length > 1 ? (index + 1) % slides.length : index;
+  const [mountedIndexes, setMountedIndexes] = useState<number[]>(() =>
+    slides.length > 1 ? [0, 1] : [0]
+  );
+
+  if (!mountedIndexes.includes(index) || !mountedIndexes.includes(nextIndex)) {
+    const next = new Set(mountedIndexes);
+    next.add(index);
+    next.add(nextIndex);
+    setMountedIndexes(Array.from(next).sort((a, b) => a - b));
+  }
 
   useEffect(() => {
     if (slides.length <= 1) return;
@@ -52,12 +63,9 @@ function FeaturedHotelImageSlideshow({
     return () => window.clearInterval(timer);
   }, [slides.length, intervalMs]);
 
-  const nextIndex = slides.length > 1 ? (index + 1) % slides.length : index;
-  const visibleIndexes = slides.length > 1 ? [index, nextIndex] : [index];
-
   return (
     <div className="featured-hotels__image-slideshow">
-      {visibleIndexes.map((slideIndex) => (
+      {mountedIndexes.map((slideIndex) => (
         <div
           key={`${slides[slideIndex]}-${slideIndex}`}
           className={`featured-hotels__slide-image${slideIndex === index ? ' is-active' : ''}`}
