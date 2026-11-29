@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { Alert, Button, Spinner } from 'react-bootstrap';
+import { Alert, Button, Form, Spinner } from 'react-bootstrap';
 import {
   BsCheckCircleFill,
   BsClockFill,
@@ -135,6 +135,9 @@ const UtilityPurchase = ({ onStatusChange }: UtilityPurchaseProps) => {
     () => electricityMeterLimits(selectedElectricityProvider),
     [selectedElectricityProvider],
   );
+  const selectedElectricityLogo = electricityProviders.find(
+    (p) => p.name === selectedElectricityProvider,
+  )?.image;
 
   const canPurchase = useMemo(() => {
     const hasValidPhone = isValidUtilityPhone(phoneNumber);
@@ -922,20 +925,27 @@ const UtilityPurchase = ({ onStatusChange }: UtilityPurchaseProps) => {
         <>
           <div className="mb-4">
             <label className="small fw-semibold text-secondary mb-2 d-block">Electricity Provider</label>
-            <div className="d-flex flex-column gap-2">
-              {electricityProviders.map((p) => (
-                <button
-                  key={p.name}
-                  type="button"
-                  onClick={() => setSelectedElectricityProvider(p.name)}
-                  className={`w-100 border rounded-4 py-2 px-3 small fw-bold d-flex align-items-center gap-2 text-start ${selectedElectricityProvider === p.name ? 'border-primary bg-primary bg-opacity-10 text-primary' : 'bg-light'}`}
-                >
-                  {p.image ? (
-                    <img src={p.image} alt="" className="utility-provider-logo" />
-                  ) : null}
-                  <span>{p.label}</span>
-                </button>
-              ))}
+            <div className="utility-input-box d-flex align-items-center px-3 rounded-4 bg-light">
+              {selectedElectricityLogo ? (
+                <img
+                  src={selectedElectricityLogo}
+                  alt=""
+                  className="utility-provider-logo me-2"
+                />
+              ) : null}
+              <Form.Select
+                className="border-0 bg-transparent shadow-none"
+                value={selectedElectricityProvider}
+                onChange={(e) => setSelectedElectricityProvider(e.target.value)}
+                aria-label="Electricity provider"
+              >
+                <option value="">Select provider</option>
+                {electricityProviders.map((p) => (
+                  <option key={p.name} value={p.name}>
+                    {p.label}
+                  </option>
+                ))}
+              </Form.Select>
             </div>
           </div>
 

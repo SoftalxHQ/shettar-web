@@ -18,7 +18,7 @@ const UtilityPage = () => {
               <BsLightningCharge size={20} />
             </div>
             <div>
-              <h4 className="card-header-title text-dark mb-0">Utilities</h4>
+              <h4 className="card-header-title text-body mb-0">Utilities</h4>
               <p className="small text-secondary mb-0">Recharge airtime, data, TV subscriptions, and electricity from your wallet</p>
             </div>
           </div>

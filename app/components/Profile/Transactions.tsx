@@ -265,7 +265,7 @@ const Transactions = () => {
                   return (
                     <tr key={txn.id}>
                       <td className="px-4">
-                        <div className="fw-bold text-dark">{txn.description}</div>
+                        <div className="fw-bold text-body">{txn.description}</div>
                         {promo && (
                           <div className="small mt-1 d-flex flex-wrap align-items-center gap-2">
                             <span className="text-muted text-decoration-line-through">
