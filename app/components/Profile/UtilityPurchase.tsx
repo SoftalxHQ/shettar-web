@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { Alert, Button, Form, Spinner } from 'react-bootstrap';
+import { Alert, Button, Dropdown, Spinner } from 'react-bootstrap';
 import {
   BsCheckCircleFill,
   BsClockFill,
@@ -135,9 +135,9 @@ const UtilityPurchase = ({ onStatusChange }: UtilityPurchaseProps) => {
     () => electricityMeterLimits(selectedElectricityProvider),
     [selectedElectricityProvider],
   );
-  const selectedElectricityLogo = electricityProviders.find(
+  const selectedElectricity = electricityProviders.find(
     (p) => p.name === selectedElectricityProvider,
-  )?.image;
+  );
 
   const canPurchase = useMemo(() => {
     const hasValidPhone = isValidUtilityPhone(phoneNumber);
@@ -925,28 +925,43 @@ const UtilityPurchase = ({ onStatusChange }: UtilityPurchaseProps) => {
         <>
           <div className="mb-4">
             <label className="small fw-semibold text-secondary mb-2 d-block">Electricity Provider</label>
-            <div className="utility-input-box d-flex align-items-center px-3 rounded-4 bg-light">
-              {selectedElectricityLogo ? (
-                <img
-                  src={selectedElectricityLogo}
-                  alt=""
-                  className="utility-provider-logo me-2"
-                />
-              ) : null}
-              <Form.Select
-                className="border-0 bg-transparent shadow-none"
-                value={selectedElectricityProvider}
-                onChange={(e) => setSelectedElectricityProvider(e.target.value)}
+            <Dropdown
+              className="w-100"
+              onSelect={(key) => setSelectedElectricityProvider(key || '')}
+            >
+              <Dropdown.Toggle
+                variant="light"
+                id="electricity-provider-select"
+                className="utility-input-box utility-disco-toggle w-100 border-0 rounded-4 bg-light d-flex align-items-center px-3 text-start shadow-none"
                 aria-label="Electricity provider"
               >
-                <option value="">Select provider</option>
+                {selectedElectricity?.image ? (
+                  <img
+                    src={selectedElectricity.image}
+                    alt=""
+                    className="utility-provider-logo me-2"
+                  />
+                ) : null}
+                <span className="flex-grow-1 text-body fw-semibold text-truncate">
+                  {selectedElectricity?.label || 'Select provider'}
+                </span>
+              </Dropdown.Toggle>
+              <Dropdown.Menu className="utility-disco-menu w-100 shadow border-0 py-2">
                 {electricityProviders.map((p) => (
-                  <option key={p.name} value={p.name}>
-                    {p.label}
-                  </option>
+                  <Dropdown.Item
+                    key={p.name}
+                    eventKey={p.name}
+                    active={selectedElectricityProvider === p.name}
+                    className="d-flex align-items-center gap-2 py-2"
+                  >
+                    {p.image ? (
+                      <img src={p.image} alt="" className="utility-provider-logo" />
+                    ) : null}
+                    <span className="text-wrap">{p.label}</span>
+                  </Dropdown.Item>
                 ))}
-              </Form.Select>
-            </div>
+              </Dropdown.Menu>
+            </Dropdown>
           </div>
 
           <div className="utility-toggle mb-3 p-1 rounded-4 d-flex" style={{ background: 'rgba(81, 67, 217, 0.08)' }}>
@@ -1063,8 +1078,10 @@ const UtilityPurchase = ({ onStatusChange }: UtilityPurchaseProps) => {
 
       <style jsx>{`
         .utility-wallet-icon { width: 48px; height: 48px; }
-        .utility-provider-logo { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; flex-shrink: 0; }
+        :global(.utility-provider-logo) { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; flex-shrink: 0; }
         .utility-input-box { min-height: 56px; }
+        :global(.utility-disco-toggle)::after { margin-left: 0.5rem; }
+        :global(.utility-disco-menu) { max-height: 320px; overflow-y: auto; }
         .utility-plan-card { transition: border-color 0.15s ease, background 0.15s ease; }
         .utility-purchase-scroll {
           max-height: calc(100dvh - 180px);
