@@ -110,7 +110,7 @@ const FeaturedHotelCard = ({
   const searchParams = useSearchParams();
   const searchQuery = searchParams.toString();
   const hotelDetailLink = `/hotel/${slug || id}${searchQuery ? `?${searchQuery}` : ''}`;
-  const slides = useMemo(() => images.filter(Boolean).slice(0, 5), [images]);
+  const slides = useMemo(() => images.filter(Boolean).slice(0, 6), [images]);
   const slidesKey = slides.join('|');
   const hasRating = rating > 0;
   const displayRating = hasRating ? rating.toFixed(1).replace(/\.0$/, '') : null;
