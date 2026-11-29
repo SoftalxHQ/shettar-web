@@ -52,15 +52,18 @@ function FeaturedHotelImageSlideshow({
     return () => window.clearInterval(timer);
   }, [slides.length, intervalMs]);
 
+  const nextIndex = slides.length > 1 ? (index + 1) % slides.length : index;
+  const visibleIndexes = slides.length > 1 ? [index, nextIndex] : [index];
+
   return (
     <div className="featured-hotels__image-slideshow">
-      {slides.map((src, slideIndex) => (
+      {visibleIndexes.map((slideIndex) => (
         <div
-          key={`${src}-${slideIndex}`}
+          key={`${slides[slideIndex]}-${slideIndex}`}
           className={`featured-hotels__slide-image${slideIndex === index ? ' is-active' : ''}`}
         >
           <SkeletonImage
-            src={src}
+            src={slides[slideIndex]}
             alt={name}
             className="card-img"
             containerClassName="h-100"
@@ -99,7 +102,7 @@ const FeaturedHotelCard = ({
   const searchParams = useSearchParams();
   const searchQuery = searchParams.toString();
   const hotelDetailLink = `/hotel/${slug || id}${searchQuery ? `?${searchQuery}` : ''}`;
-  const slides = useMemo(() => images.filter(Boolean), [images]);
+  const slides = useMemo(() => images.filter(Boolean).slice(0, 5), [images]);
   const slidesKey = slides.join('|');
   const hasRating = rating > 0;
   const displayRating = hasRating ? rating.toFixed(1).replace(/\.0$/, '') : null;
