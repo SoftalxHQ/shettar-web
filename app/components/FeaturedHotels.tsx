@@ -169,13 +169,17 @@ const FeaturedHotels = () => {
         </Row>
 
         {isLoading ? (
-          <Row className="g-4">
-            {[...Array(4)].map((_, i) => (
-              <Col key={i} sm={6} xl={3}>
-                <FeaturedHotelCardSkeleton />
-              </Col>
-            ))}
-          </Row>
+          <div className="featured-hotels__carousel position-relative">
+            <div className="featured-hotels__viewport">
+              <div className="featured-hotels__track">
+                {[...Array(4)].map((_, i) => (
+                  <div key={i} className="featured-hotels__slide">
+                    <FeaturedHotelCardSkeleton />
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
         ) : useCarousel ? (
           <div className="featured-hotels__carousel position-relative">
             {showArrows && (
