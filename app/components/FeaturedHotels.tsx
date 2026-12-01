@@ -2,7 +2,7 @@
 
 import FeaturedHotelCard from '@/app/components/FeaturedHotelCard';
 import Skeleton from '@/app/components/Skeleton';
-import { fetchSponsoredListings, type SponsoredHotel } from '@/app/helpers/sponsored-listings';
+import { fetchSponsoredListings, peekSponsoredListingsCache, type SponsoredHotel } from '@/app/helpers/sponsored-listings';
 import { resolveAdViewerContext } from '@/app/helpers/ad-viewer-context';
 import { AD_VIEWER_CONTEXT_UPDATED_EVENT } from '@/app/helpers/ad-location-prompt';
 import { getStoredToken } from '@/app/helpers/auth';
@@ -13,6 +13,16 @@ import { Card, Col, Container, Row } from 'react-bootstrap';
 import { BsArrowLeft, BsArrowRight } from 'react-icons/bs';
 
 const FEATURED_LIMIT = 12;
+
+function uniqueFeaturedHotels(rows: SponsoredHotel[]): SponsoredHotel[] {
+  const seen = new Set<number | string>();
+  return rows.filter((hotel) => {
+    const id = hotel.id;
+    if (id == null || seen.has(id)) return false;
+    seen.add(id);
+    return true;
+  });
+}
 
 function FeaturedHotelCardSkeleton() {
   return (
@@ -30,8 +40,10 @@ function FeaturedHotelCardSkeleton() {
 
 const FeaturedHotels = () => {
   const { hasSearched } = useHomeSearch();
-  const [hotels, setHotels] = useState<SponsoredHotel[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
+  const [hotels, setHotels] = useState<SponsoredHotel[]>(
+    () => peekSponsoredListingsCache({ placement: 'homepage_featured', limit: FEATURED_LIMIT }) ?? [],
+  );
+  const [isLoading, setIsLoading] = useState(() => hotels.length === 0);
   const [adContextVersion, setAdContextVersion] = useState(0);
   const [isMobile, setIsMobile] = useState(() => {
     if (typeof window === 'undefined') return false;
@@ -90,25 +102,27 @@ const FeaturedHotels = () => {
     }
 
     let cancelled = false;
+    const force = adContextVersion > 0;
+    const request = { placement: 'homepage_featured' as const, limit: FEATURED_LIMIT };
+    if (!force) {
+      const cached = peekSponsoredListingsCache(request);
+      if (cached) {
+        setHotels(uniqueFeaturedHotels(cached));
+        setIsLoading(false);
+        return;
+      }
+    }
     (async () => {
-      setIsLoading(true);
+      if (!force) setIsLoading(true);
       try {
         const token = getStoredToken();
         await resolveAdViewerContext({ token });
         const rows = await fetchSponsoredListings({
-          placement: 'homepage_featured',
-          limit: FEATURED_LIMIT,
+          ...request,
+          force,
         });
         if (cancelled) return;
-        // One card per business (API may return the same hotel under multiple campaigns).
-        const seen = new Set<number | string>();
-        const unique = rows.filter((hotel) => {
-          const id = hotel.id;
-          if (id == null || seen.has(id)) return false;
-          seen.add(id);
-          return true;
-        });
-        setHotels(unique);
+        setHotels(uniqueFeaturedHotels(rows));
       } catch (e) {
         if (!cancelled) {
           console.error('Error fetching featured hotels:', e);

@@ -6,6 +6,7 @@ import { BsDownload, BsShare } from 'react-icons/bs';
 import toast from 'react-hot-toast';
 import UtilityReceiptCard, { type UtilityReceipt } from './UtilityReceiptCard';
 import {
+  descriptiveReceiptFileName,
   downloadReceiptPdf,
   downloadReceiptPng,
   shareReceiptPng,
@@ -52,6 +53,7 @@ const UtilityReceiptModal = ({ receipt, onClose }: UtilityReceiptModalProps) => 
   };
 
   const reference = receipt ? resolveReceiptReference(receipt) : undefined;
+  const fileStem = receipt ? descriptiveReceiptFileName(receipt, reference) : 'Shettar-Receipt';
 
   return (
     <Modal
@@ -79,7 +81,7 @@ const UtilityReceiptModal = ({ receipt, onClose }: UtilityReceiptModalProps) => 
               variant="outline-primary"
               size="sm"
               disabled={Boolean(exporting)}
-              onClick={() => runExport('share', (el) => shareReceiptPng(el, reference))}
+              onClick={() => runExport('share', (el) => shareReceiptPng(el, fileStem))}
             >
               {exporting === 'share' ? <Spinner size="sm" className="me-2" /> : <BsShare className="me-2" />}
               Share
@@ -88,7 +90,7 @@ const UtilityReceiptModal = ({ receipt, onClose }: UtilityReceiptModalProps) => 
               variant="outline-primary"
               size="sm"
               disabled={Boolean(exporting)}
-              onClick={() => runExport('png', (el) => downloadReceiptPng(el, reference))}
+              onClick={() => runExport('png', (el) => downloadReceiptPng(el, fileStem))}
             >
               {exporting === 'png' ? <Spinner size="sm" className="me-2" /> : <BsDownload className="me-2" />}
               Download Image
@@ -97,7 +99,7 @@ const UtilityReceiptModal = ({ receipt, onClose }: UtilityReceiptModalProps) => 
               variant="primary"
               size="sm"
               disabled={Boolean(exporting)}
-              onClick={() => runExport('pdf', (el) => downloadReceiptPdf(el, reference))}
+              onClick={() => runExport('pdf', (el) => downloadReceiptPdf(el, fileStem))}
             >
               {exporting === 'pdf' ? <Spinner size="sm" className="me-2" /> : <BsDownload className="me-2" />}
               Download PDF

@@ -703,8 +703,10 @@ const UtilityPurchase = ({ onStatusChange }: UtilityPurchaseProps) => {
               <input
                 type="tel"
                 inputMode="numeric"
+                autoComplete="off"
                 maxLength={13}
-                className="form-control border-0 bg-transparent shadow-none"
+                className="form-control border-0 bg-transparent shadow-none flex-grow-1"
+                style={{ minWidth: 0 }}
                 placeholder="e.g. 08012345678"
                 value={phoneNumber}
                 onChange={(e) => setPhoneNumber(sanitizeUtilityPhoneInput(e.target.value))}
@@ -722,7 +724,7 @@ const UtilityPurchase = ({ onStatusChange }: UtilityPurchaseProps) => {
                       key={chip}
                       type="button"
                       onClick={() => setAmount(String(chip))}
-                      className={`flex-fill border rounded-4 py-2 px-1 d-flex align-items-center justify-content-center gap-1 ${selected ? 'border-primary text-white' : 'bg-white text-body'}`}
+                      className={`flex-fill border rounded-4 py-2 px-1 d-flex align-items-center justify-content-center gap-1 ${selected ? 'border-primary text-white' : 'utility-surface-card text-body'}`}
                       style={selected
                         ? { backgroundColor: 'var(--bs-primary)', boxShadow: '0 8px 16px rgba(81,67,217,0.22)' }
                         : { boxShadow: '0 6px 14px rgba(81,67,217,0.08)' }}
@@ -793,15 +795,15 @@ const UtilityPurchase = ({ onStatusChange }: UtilityPurchaseProps) => {
                             <button
                               type="button"
                               onClick={() => setSelectedPlan(plan)}
-                              className={`utility-plan-card w-100 text-start border rounded-4 p-3 h-100 d-flex flex-column ${selected ? 'border-primary text-white' : 'bg-white'}`}
-                              style={selected ? { backgroundColor: 'var(--bs-primary)', boxShadow: '0 10px 24px rgba(81,67,217,0.28)' } : { boxShadow: '0 8px 20px rgba(81,67,217,0.08)' }}
+                              className={`utility-plan-card w-100 text-start border rounded-4 p-3 h-100 d-flex flex-column ${selected ? 'border-primary text-white' : 'utility-surface-card'}`}
+                              style={selected ? { backgroundColor: 'var(--bs-primary)', boxShadow: '0 10px 24px rgba(81,67,217,0.28)' } : undefined}
                             >
                               {duration ? (
                                 <span className={`badge rounded-pill mb-2 align-self-start ${selected ? 'text-bg-light text-primary' : 'text-bg-primary'}`}>
                                   {duration}
                                 </span>
                               ) : null}
-                              <div className="fw-bold fs-5 mb-2">{volume}</div>
+                              <div className={`fw-bold fs-5 mb-2 ${selected ? 'text-white' : 'text-body'}`}>{volume}</div>
                               <div className={`fw-bold mt-auto ${selected ? 'text-white' : 'text-primary'}`}>
                                 {currency}{plan.amount.toLocaleString()}
                               </div>
@@ -1138,6 +1140,16 @@ const UtilityPurchase = ({ onStatusChange }: UtilityPurchaseProps) => {
         :global(.utility-disco-toggle)::after { margin-left: 0.5rem; }
         :global(.utility-disco-menu) { max-height: 320px; overflow-y: auto; }
         .utility-plan-card { transition: border-color 0.15s ease, background 0.15s ease; }
+        .utility-surface-card {
+          background: var(--bs-tertiary-bg, #fff);
+          color: var(--bs-body-color);
+          border-color: var(--bs-border-color, rgba(0, 0, 0, 0.1));
+        }
+        :global([data-bs-theme='dark'] .utility-surface-card) {
+          background: rgba(255, 255, 255, 0.06);
+          border-color: rgba(255, 255, 255, 0.1);
+          box-shadow: none;
+        }
         .utility-purchase-scroll {
           max-height: calc(100dvh - 180px);
           overflow-y: auto;

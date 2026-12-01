@@ -2,14 +2,58 @@ import html2canvas from 'html2canvas';
 import { jsPDF } from 'jspdf';
 import { resolveApiUrl } from '@/app/helpers/api-base-url';
 
-function receiptFileName(reference?: string, prefix = 'Shettar_Receipt'): string {
-  const slug = reference?.replace(/[^\w-]/g, '') || 'receipt';
-  return `${prefix}_${slug}`;
+export type ReceiptFileNameInput = {
+  type?: string;
+  receiptKind?: string;
+  requestId?: string;
+  bookingId?: string;
+  orderNumber?: string;
+  purchasedAt?: string;
+};
+
+function sanitizeFileStem(value?: string): string {
+  const slug = (value || 'receipt')
+    .replace(/[^\w.-]+/g, '-')
+    .replace(/-+/g, '-')
+    .replace(/^-|-$/g, '');
+  return slug || 'Shettar-Receipt';
 }
 
-function pdfFileName(reference?: string): string {
-  const slug = reference?.trim().replace(/[^\w.-]/g, '') || 'receipt';
-  return `${slug}.pdf`;
+function receiptKindLabel(input: ReceiptFileNameInput): string {
+  const kind = input.receiptKind;
+  const type = (input.type || '').toLowerCase();
+  if (kind === 'booking') return 'Hotel-Stay';
+  if (kind === 'order') return 'Room-Service';
+  if (kind === 'topup') return 'Wallet-Top-up';
+  if (kind === 'refund') return 'Refund';
+  if (type.includes('airtime')) return 'Airtime';
+  if (type.includes('data')) return 'Data';
+  if (type.includes('electric')) return 'Electricity';
+  if (type.includes('tv')) return 'TV';
+  if (type.includes('top')) return 'Wallet-Top-up';
+  if (type.includes('room')) return 'Room-Service';
+  if (type.includes('hotel') || type.includes('booking')) return 'Hotel-Stay';
+  return 'Receipt';
+}
+
+export function descriptiveReceiptFileName(input: ReceiptFileNameInput, reference?: string): string {
+  const ref = sanitizeFileStem(
+    reference || input.requestId || input.bookingId || input.orderNumber || 'receipt',
+  );
+  let date = '';
+  if (input.purchasedAt) {
+    const parsed = new Date(input.purchasedAt);
+    if (!Number.isNaN(parsed.getTime())) date = parsed.toISOString().slice(0, 10);
+  }
+  return ['Shettar', receiptKindLabel(input), ref, date].filter(Boolean).join('-');
+}
+
+function receiptFileName(fileStem?: string): string {
+  return sanitizeFileStem(fileStem);
+}
+
+function pdfFileName(fileStem?: string): string {
+  return `${sanitizeFileStem(fileStem)}.pdf`;
 }
 
 const STYLE_PROPS = [
@@ -246,14 +290,14 @@ export async function downloadReceiptPdf(element: HTMLElement, reference?: strin
 
 export async function shareReceiptPng(
   element: HTMLElement,
-  reference?: string,
-  options?: { title?: string; text?: string; filePrefix?: string }
+  fileStem?: string,
+  options?: { title?: string; text?: string }
 ): Promise<'shared' | 'downloaded'> {
   const canvas = await captureReceiptElement(element);
   const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'));
   if (!blob) throw new Error('Could not create receipt image');
 
-  const fileName = `${receiptFileName(reference, options?.filePrefix)}.png`;
+  const fileName = `${receiptFileName(fileStem)}.png`;
   const file = new File([blob], fileName, { type: 'image/png' });
 
   if (typeof navigator !== 'undefined' && navigator.share && navigator.canShare?.({ files: [file] })) {
@@ -279,9 +323,8 @@ export async function shareBookingPassPng(
   element: HTMLElement,
   bookingId?: string
 ): Promise<'shared' | 'downloaded'> {
-  return shareReceiptPng(element, bookingId, {
+  return shareReceiptPng(element, `Shettar-Hotel-Booking-${bookingId || 'reservation'}`, {
     title: 'Shettar Booking',
     text: 'Shettar booking confirmation',
-    filePrefix: 'Shettar_Booking',
   });
 }

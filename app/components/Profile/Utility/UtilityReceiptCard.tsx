@@ -4,7 +4,7 @@ import { forwardRef, useRef } from 'react';
 import { Button } from 'react-bootstrap';
 import { BsBag, BsDownload, BsHouse, BsLightningChargeFill, BsPhone, BsPrinter, BsTv, BsWallet2, BsWifi } from 'react-icons/bs';
 import { useReactToPrint } from 'react-to-print';
-import { downloadReceiptPdf } from '@/app/helpers/receipt-export';
+import { descriptiveReceiptFileName, downloadReceiptPdf } from '@/app/helpers/receipt-export';
 import { resolveReceiptReference } from '@/app/helpers/utility-receipt';
 import { currency } from '@/app/states';
 
@@ -150,8 +150,8 @@ const UtilityReceiptCard = forwardRef<HTMLDivElement, UtilityReceiptCardProps>(
                 <span className="ticket-label">{referenceLabel}</span>
                 <span className="ticket-id">{displayReference}</span>
               </div>
-              <div className="header-icon" aria-hidden="true">
-                <ServiceIcon size={22} />
+              <div className="header-icon">
+                <img src="/images/icon.png" alt="Shettar" className="header-brand-icon" />
               </div>
             </div>
 
@@ -256,7 +256,12 @@ const UtilityReceiptCard = forwardRef<HTMLDivElement, UtilityReceiptCardProps>(
               className="rounded-pill px-3"
               onClick={() => {
                 const el = internalRef.current;
-                if (el) void downloadReceiptPdf(el, resolveReceiptReference(receipt));
+                if (el) {
+                  void downloadReceiptPdf(
+                    el,
+                    descriptiveReceiptFileName(receipt, resolveReceiptReference(receipt)),
+                  );
+                }
               }}
             >
               <BsDownload className="me-2" />
@@ -329,12 +334,18 @@ const UtilityReceiptCard = forwardRef<HTMLDivElement, UtilityReceiptCardProps>(
             width: 40px;
             height: 40px;
             border-radius: 20px;
-            background: rgba(255, 255, 255, 0.15);
+            background: #fff;
             display: flex;
             align-items: center;
             justify-content: center;
             flex-shrink: 0;
-            color: rgba(255, 255, 255, 0.95);
+            overflow: hidden;
+          }
+
+          .header-brand-icon {
+            width: 28px;
+            height: 28px;
+            object-fit: contain;
           }
 
           .perforated {

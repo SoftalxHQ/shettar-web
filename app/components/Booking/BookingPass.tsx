@@ -82,6 +82,9 @@ const BookingPass = forwardRef<HTMLDivElement, BookingPassProps>(function Bookin
               <BsCopy size={15} />
             </button>
           ) : null}
+          <span className="booking-pass-brand-icon ms-auto">
+            <img src="/images/icon.png" alt="Shettar" />
+          </span>
         </div>
       </div>
 
@@ -201,6 +204,24 @@ const BookingPass = forwardRef<HTMLDivElement, BookingPassProps>(function Bookin
           font-size: 0.72rem;
           font-weight: 700;
           text-transform: capitalize;
+        }
+
+        .booking-pass-brand-icon {
+          width: 40px;
+          height: 40px;
+          border-radius: 20px;
+          background: #fff;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          overflow: hidden;
+          flex-shrink: 0;
+        }
+
+        .booking-pass-brand-icon img {
+          width: 28px;
+          height: 28px;
+          object-fit: contain;
         }
 
         .booking-pass-hotel {

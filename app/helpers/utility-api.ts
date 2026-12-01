@@ -269,7 +269,8 @@ export async function fetchUtilityNetworks(): Promise<UtilityNetwork[]> {
   });
   if (!response.ok) return defaultNetworks();
   const data = await response.json();
-  return data.networks?.length ? data.networks.map(withWorkingProviderLogo) : defaultNetworks();
+  const raw = data.networks?.length ? data.networks.map(withWorkingProviderLogo) : defaultNetworks();
+  return withFallbackPrefixes(raw);
 }
 
 export async function fetchTvProviders(): Promise<UtilityProvider[]> {
@@ -558,5 +559,14 @@ function defaultNetworks(): UtilityNetwork[] {
     { name: 'Airtel', label: 'Airtel', color: '#FF0000', prefixes: ['0802', '0808', '0708', '0812', '0701', '0901', '0902', '0904', '0907', '0911', '0912'], image: 'https://vtpass.com/resources/products/200X200/Airtel-Airtime-VTU.jpg' },
     { name: '9mobile', label: '9mobile', color: '#006633', prefixes: ['0809', '0817', '0818', '0908', '0909'], image: 'https://vtpass.com/resources/products/200X200/T2-(9mobile)-Airtime-VTU.jpg' },
   ];
+}
+
+function withFallbackPrefixes(networks: UtilityNetwork[]): UtilityNetwork[] {
+  const fallbacks = defaultNetworks();
+  return networks.map((network) => {
+    if (network.prefixes?.length) return network;
+    const fallback = fallbacks.find((item) => item.name === network.name);
+    return fallback?.prefixes ? { ...network, prefixes: fallback.prefixes } : network;
+  });
 }
 
