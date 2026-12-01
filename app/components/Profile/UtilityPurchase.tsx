@@ -27,11 +27,16 @@ import {
   buyTv,
   electricityMeterLimits,
   fetchDataVariations,
+  DATA_PLAN_CATEGORIES,
+  groupDataPlans,
+  parseDataPlanLabel,
+  type DataPlanCategory,
   fetchElectricityProviders,
   fetchTvProviders,
   fetchTvVariations,
   fetchUtilityNetworks,
   detectUtilityNetwork,
+  displayProviderLabel,
   isInFlightPurchaseStatus,
   isValidMeterNumber,
   isValidTvBillers,
@@ -91,6 +96,7 @@ const UtilityPurchase = ({ onStatusChange }: UtilityPurchaseProps) => {
   const [amount, setAmount] = useState('');
   const [dataPlans, setDataPlans] = useState<DataVariation[]>([]);
   const [selectedPlan, setSelectedPlan] = useState<DataVariation | null>(null);
+  const [dataCategory, setDataCategory] = useState<DataPlanCategory>('daily');
 
   const [tvProviders, setTvProviders] = useState<UtilityProvider[]>([]);
   const [selectedTvProvider, setSelectedTvProvider] = useState('');
@@ -129,6 +135,13 @@ const UtilityPurchase = ({ onStatusChange }: UtilityPurchaseProps) => {
   const tvPurchaseAmount = tvMode === 'renew'
     ? Number(tvVerification?.renewal_amount || tvRenewAmount || 0)
     : Number(selectedTvPlan?.amount || 0);
+
+  const groupedDataPlans = useMemo(() => groupDataPlans(dataPlans), [dataPlans]);
+  const dataDurationTabs = DATA_PLAN_CATEGORIES.filter((tab) => groupedDataPlans[tab.id].length > 0);
+  const activeDataCategory = dataDurationTabs.some((tab) => tab.id === dataCategory)
+    ? dataCategory
+    : (dataDurationTabs[0]?.id ?? 'daily');
+  const visibleDataPlans = groupedDataPlans[activeDataCategory] ?? [];
 
   const tvLimits = useMemo(() => tvBillersLimits(selectedTvProvider), [selectedTvProvider]);
   const meterLimits = useMemo(
@@ -701,8 +714,27 @@ const UtilityPurchase = ({ onStatusChange }: UtilityPurchaseProps) => {
 
           {activeTab === 'airtime' ? (
             <div className="mb-4">
+              <div className="d-flex gap-2 mb-3">
+                {QUICK_AMOUNTS.map((chip) => {
+                  const selected = amount === String(chip);
+                  return (
+                    <button
+                      key={chip}
+                      type="button"
+                      onClick={() => setAmount(String(chip))}
+                      className={`flex-fill border rounded-4 py-2 px-1 d-flex align-items-center justify-content-center gap-1 ${selected ? 'border-primary text-white' : 'bg-white text-body'}`}
+                      style={selected
+                        ? { backgroundColor: 'var(--bs-primary)', boxShadow: '0 8px 16px rgba(81,67,217,0.22)' }
+                        : { boxShadow: '0 6px 14px rgba(81,67,217,0.08)' }}
+                    >
+                      <span className={`fw-bold ${selected ? 'text-white-50' : 'text-muted'}`}>{currency}</span>
+                      <span className="fw-bold">{chip.toLocaleString()}</span>
+                    </button>
+                  );
+                })}
+              </div>
               <label className="small fw-semibold text-secondary mb-2 d-block">Amount</label>
-              <div className="utility-input-box d-flex align-items-center px-3 rounded-4 bg-light mb-3">
+              <div className="utility-input-box d-flex align-items-center px-3 rounded-4 bg-light">
                 <span className="fw-bold me-2">{currency}</span>
                 <input
                   type="number"
@@ -711,19 +743,6 @@ const UtilityPurchase = ({ onStatusChange }: UtilityPurchaseProps) => {
                   value={amount}
                   onChange={(e) => setAmount(e.target.value)}
                 />
-              </div>
-              <div className="d-flex flex-wrap gap-2">
-                {QUICK_AMOUNTS.map((chip) => (
-                  <button
-                    key={chip}
-                    type="button"
-                    className="btn btn-outline-primary btn-sm rounded-pill"
-                    onClick={() => setAmount(String(chip))}
-                  >
-                    {currency}
-                    {chip}
-                  </button>
-                ))}
               </div>
               <p className="small text-muted mt-2 mb-0">Minimum: {currency}50</p>
             </div>
@@ -744,20 +763,55 @@ const UtilityPurchase = ({ onStatusChange }: UtilityPurchaseProps) => {
                   {selectedNetwork ? 'No data plans are available for this network.' : 'Enter a phone number to load plans.'}
                 </p>
               ) : (
-                <div className="row g-3">
-                  {dataPlans.map((plan, index) => (
-                    <div key={`${plan.variation_code}-${plan.amount}-${index}`} className="col-6 col-md-4">
-                      <button
-                        type="button"
-                        onClick={() => setSelectedPlan(plan)}
-                        className={`utility-plan-card w-100 text-start border rounded-4 p-3 h-100 ${selectedPlan === plan ? 'border-primary bg-primary bg-opacity-10' : 'bg-light'}`}
-                      >
-                        <div className="fw-bold mb-2">{plan.name}</div>
-                        <div className="text-primary fw-bold">{currency}{plan.amount.toLocaleString()}</div>
-                      </button>
+                <>
+                  {dataDurationTabs.length > 0 ? (
+                    <div className="d-flex flex-nowrap gap-2 mb-3 overflow-auto pb-1" style={{ scrollbarWidth: 'none' }}>
+                      {dataDurationTabs.map((tab) => {
+                        const active = activeDataCategory === tab.id;
+                        return (
+                          <button
+                            key={tab.id}
+                            type="button"
+                            onClick={() => setDataCategory(tab.id)}
+                            className={`border-0 rounded-3 px-3 py-2 small fw-bold flex-shrink-0 ${active ? 'btn-primary text-white' : 'bg-light text-body'}`}
+                            style={active ? { backgroundColor: 'var(--bs-primary)', color: '#fff' } : undefined}
+                          >
+                            {tab.label}
+                          </button>
+                        );
+                      })}
                     </div>
-                  ))}
-                </div>
+                  ) : null}
+
+                  {visibleDataPlans.length > 0 ? (
+                    <div className="row g-3">
+                      {visibleDataPlans.map((plan, index) => {
+                        const selected = selectedPlan === plan;
+                        const { volume, duration } = parseDataPlanLabel(plan.name);
+                        return (
+                          <div key={`${plan.variation_code}-${plan.amount}-${index}`} className="col-6 col-md-4">
+                            <button
+                              type="button"
+                              onClick={() => setSelectedPlan(plan)}
+                              className={`utility-plan-card w-100 text-start border rounded-4 p-3 h-100 d-flex flex-column ${selected ? 'border-primary text-white' : 'bg-white'}`}
+                              style={selected ? { backgroundColor: 'var(--bs-primary)', boxShadow: '0 10px 24px rgba(81,67,217,0.28)' } : { boxShadow: '0 8px 20px rgba(81,67,217,0.08)' }}
+                            >
+                              {duration ? (
+                                <span className={`badge rounded-pill mb-2 align-self-start ${selected ? 'text-bg-light text-primary' : 'text-bg-primary'}`}>
+                                  {duration}
+                                </span>
+                              ) : null}
+                              <div className="fw-bold fs-5 mb-2">{volume}</div>
+                              <div className={`fw-bold mt-auto ${selected ? 'text-white' : 'text-primary'}`}>
+                                {currency}{plan.amount.toLocaleString()}
+                              </div>
+                            </button>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  ) : null}
+                </>
               )}
             </div>
           )}
@@ -770,16 +824,17 @@ const UtilityPurchase = ({ onStatusChange }: UtilityPurchaseProps) => {
             <label className="small fw-semibold text-secondary mb-2 d-block">TV Provider</label>
             <div className="row g-2">
               {tvProviders.map((p) => (
-                <div key={p.name} className="col-4">
+                <div key={p.name} className="col-6">
                   <button
                     type="button"
                     onClick={() => setSelectedTvProvider(p.name)}
-                    className={`w-100 border rounded-3 py-2 small fw-bold d-flex flex-column align-items-center gap-1 ${selectedTvProvider === p.name ? 'border-primary bg-primary bg-opacity-10 text-primary' : 'bg-light'}`}
+                    className={`w-100 border rounded-4 py-3 small fw-bold d-flex flex-column align-items-center justify-content-center gap-2 ${selectedTvProvider === p.name ? 'border-primary bg-primary bg-opacity-10 text-primary' : 'bg-light'}`}
+                    style={{ minHeight: 96 }}
                   >
                     {p.image ? (
                       <img src={p.image} alt="" className="utility-provider-logo" />
                     ) : null}
-                    {p.label}
+                    <span className="text-truncate w-100 px-1">{displayProviderLabel(p.label)}</span>
                   </button>
                 </div>
               ))}
@@ -1078,7 +1133,7 @@ const UtilityPurchase = ({ onStatusChange }: UtilityPurchaseProps) => {
 
       <style jsx>{`
         .utility-wallet-icon { width: 48px; height: 48px; }
-        :global(.utility-provider-logo) { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; flex-shrink: 0; }
+        :global(.utility-provider-logo) { width: 36px; height: 36px; border-radius: 50%; object-fit: contain; flex-shrink: 0; background: #fff; }
         .utility-input-box { min-height: 56px; }
         :global(.utility-disco-toggle)::after { margin-left: 0.5rem; }
         :global(.utility-disco-menu) { max-height: 320px; overflow-y: auto; }

@@ -18,11 +18,82 @@ export type UtilityProvider = {
   image?: string | null;
 };
 
+export function displayProviderLabel(label: string): string {
+  return label.replace(/\s+(subscription|payment)$/i, '').trim() || label;
+}
+
 export type DataVariation = {
   variation_code: string;
   name: string;
   amount: number;
 };
+
+export type DataPlanCategory = 'daily' | 'weekly' | 'monthly' | 'broadband' | 'xtravalue';
+
+export const DATA_PLAN_CATEGORIES: { id: DataPlanCategory; label: string }[] = [
+  { id: 'daily', label: 'Daily' },
+  { id: 'weekly', label: 'Weekly' },
+  { id: 'monthly', label: 'Monthly' },
+  { id: 'broadband', label: 'Broadband' },
+  { id: 'xtravalue', label: 'XtraValue' },
+];
+
+export function parseDataPlanLabel(name: string): { volume: string; duration: string | null } {
+  const trimmed = name.replace(/^n\s*[\d,]+\s*/i, '').trim();
+  const parts = trimmed.split(/\s*[-–—]\s*/).map((part) => part.trim()).filter(Boolean);
+  if (parts.length >= 2) {
+    return { volume: parts[0], duration: parts.slice(1).join(' · ') };
+  }
+  const durationMatch = trimmed.match(/(\d+\s*(?:hrs?|hours?|days?|weeks?|months?)|\b24\s*hrs?\b)/i);
+  if (durationMatch) {
+    const duration = durationMatch[0];
+    const volume = trimmed.replace(duration, '').replace(/[-–—]/g, ' ').replace(/\s+/g, ' ').trim();
+    return { volume: volume || trimmed, duration };
+  }
+  return { volume: trimmed || name, duration: null };
+}
+
+export function categorizeDataPlan(plan: DataVariation): DataPlanCategory {
+  const n = `${plan.name} ${plan.variation_code}`.toLowerCase();
+
+  if (/xtra\s*value|xtravalue|xtratict|xtra\s*data|xtradata|\bxtra\b|extra\s*value|more\s*fun|morefun/.test(n)) {
+    return 'xtravalue';
+  }
+  if (/\bsme\b|broadband|gifting|corporate|hotspot|mifi|\bbb\b/.test(n)) {
+    return 'broadband';
+  }
+
+  const dayMatch = n.match(/(\d+)\s*days?/);
+  const dayCount = dayMatch ? Number(dayMatch[1]) : null;
+  const isHours = /(\d+)\s*hrs?|\bhours?\b|\bhr\b/.test(n);
+
+  if (/month|30\s*days|28\s*days|31\s*days/.test(n) || (dayCount != null && dayCount >= 28)) {
+    return 'monthly';
+  }
+  if (/week|7\s*days/.test(n) || (dayCount != null && dayCount >= 4 && dayCount <= 14)) {
+    return 'weekly';
+  }
+  if (isHours || /daily|24\s*hrs?|1\s*day/.test(n) || (dayCount != null && dayCount <= 3)) {
+    return 'daily';
+  }
+  if (plan.amount >= 1000) return 'monthly';
+  if (plan.amount >= 250) return 'weekly';
+  return 'daily';
+}
+
+export function groupDataPlans(plans: DataVariation[]): Record<DataPlanCategory, DataVariation[]> {
+  const groups: Record<DataPlanCategory, DataVariation[]> = {
+    daily: [],
+    weekly: [],
+    monthly: [],
+    broadband: [],
+    xtravalue: [],
+  };
+  for (const plan of plans) {
+    groups[categorizeDataPlan(plan)].push(plan);
+  }
+  return groups;
+}
 
 export type VerifyResult = {
   customer_name?: string;
