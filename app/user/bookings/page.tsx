@@ -10,7 +10,7 @@ const BookingsPage = () => {
     <UserLayout>
       <Card className="border bg-transparent">
         <CardHeader className="bg-transparent border-bottom">
-          <h4 className="card-header-title text-dark">My Bookings</h4>
+          <h4 className="card-header-title">My Bookings</h4>
         </CardHeader>
 
         <CardBody className="p-0">

@@ -46,7 +46,7 @@ export function getNotificationVisual(input: {
     return { icon: BsLightningChargeFill, color: 'text-warning', bg: 'bg-warning' };
   }
   if (
-    ['check_in', 'check_out', 'booking_cancelled', 'cancellation_fee'].includes(source) ||
+    ['check_in', 'check_out', 'room_switch', 'booking_cancelled', 'cancellation_fee'].includes(source) ||
     content.includes('booking') ||
     content.includes('checked in') ||
     content.includes('checked out') ||

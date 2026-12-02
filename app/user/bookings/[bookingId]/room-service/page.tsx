@@ -436,7 +436,7 @@ export default function RoomServicePage() {
                   <Card className="border-0 shadow-sm">
                     <Card.Body>
                       <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-                        <h6 className="fw-bold mb-0">Menu</h6>
+                        <h6 className="fw-bold mb-0 text-body">Menu</h6>
                         <div className="btn-group btn-group-sm">
                           <Button
                             variant={menuView === 'grid' ? 'primary' : 'outline-primary'}
@@ -480,7 +480,7 @@ export default function RoomServicePage() {
                               <div
                                 role="button"
                                 tabIndex={0}
-                                className="w-100 text-start border rounded p-2 h-100 bg-white hover-shadow"
+                                className="w-100 text-start border rounded p-2 h-100 room-service-item-card hover-shadow"
                                 onClick={() => addItem(item)}
                                 onKeyDown={(e) => {
                                   if (e.key === 'Enter' || e.key === ' ') {
@@ -530,7 +530,7 @@ export default function RoomServicePage() {
                               key={item.id}
                               role="button"
                               tabIndex={0}
-                              className="d-flex align-items-center gap-3 border rounded p-2"
+                              className="d-flex align-items-center gap-3 border rounded p-2 room-service-item-card"
                               onClick={() => addItem(item)}
                               onKeyDown={(e) => {
                                 if (e.key === 'Enter' || e.key === ' ') {
@@ -674,7 +674,7 @@ export default function RoomServicePage() {
                       </Card.Body>
                     </Card>
                   ) : (
-                    <Card className="border-0 bg-light">
+                    <Card className="border-0 room-service-item-card">
                       <Card.Body className="text-center text-secondary small py-5">
                         Select items from the menu to build your order.
                       </Card.Body>
@@ -692,7 +692,7 @@ export default function RoomServicePage() {
                 <Spinner animation="border" />
               </div>
             ) : orders.length === 0 ? (
-              <Card className="border-0 bg-light">
+              <Card className="border-0 room-service-item-card">
                 <Card.Body className="text-center text-secondary py-5">
                   {canOrder ? 'No orders yet. Place an order from the Order tab.' : 'No orders for this stay.'}
                 </Card.Body>
@@ -794,6 +794,21 @@ export default function RoomServicePage() {
           </Button>
         </Modal.Footer>
       </Modal>
+      <style jsx>{`
+        :global(.room-service-item-card) {
+          background: var(--bs-tertiary-bg, #fff);
+          color: var(--bs-body-color);
+          border-color: var(--bs-border-color, rgba(0, 0, 0, 0.1));
+        }
+        :global([data-bs-theme='dark'] .room-service-item-card) {
+          background: rgba(255, 255, 255, 0.06);
+          border-color: rgba(255, 255, 255, 0.1);
+          box-shadow: none;
+        }
+        :global([data-bs-theme='dark'] .room-service-item-card .bg-light) {
+          background-color: rgba(255, 255, 255, 0.08) !important;
+        }
+      `}</style>
     </UserLayout>
   );
 }

@@ -218,7 +218,7 @@ const BookingCard = ({ booking, onSuccess }: BookingCardProps) => {
               <BsGeoAlt className="me-1" /> {business?.address || 'Address not available'}
             </div>
             <ul className="nav nav-divider small mt-1">
-              <li className="nav-item">Booking ID: <span className="text-dark fw-bold">{booking_id}</span></li>
+              <li className="nav-item">Booking ID: <span className="fw-bold">{booking_id}</span></li>
               <li className="nav-item">
                 {(booking.room_number || room?.number)
                   ? `Room ${booking.room_number || room?.number}`
